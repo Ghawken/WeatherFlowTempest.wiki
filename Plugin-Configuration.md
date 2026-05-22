@@ -1,8 +1,10 @@
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/banner.png" width="100%">
+
 # Plugin Configuration
 
 Open the plugin preferences via **Plugins → WeatherFlow Tempest Weather Station → Configure**.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Settings Reference
 
@@ -14,9 +16,9 @@ Open the plugin preferences via **Plugins → WeatherFlow Tempest Weather Statio
 | **Indigo Log Level** | Info | Verbosity of messages in the **Indigo Event Log**. Set to *Debugging Messages* for verbose output during troubleshooting. |
 | **File Log Level** | Debug | Verbosity of the plugin's **log file** (`~/Library/Application Support/Perceptive Automation/Indigo 2025.x/Logs/`). *Detailed Debugging Messages* gives maximum detail. |
 
-> **Saving preferences** automatically restarts the UDP listener with the new settings. Any in-flight data is gracefully discarded and re-received on the next broadcast.
+> **Saving preferences** automatically restarts the UDP listener with the new settings.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Log Levels
 
@@ -30,7 +32,7 @@ Open the plugin preferences via **Plugins → WeatherFlow Tempest Weather Statio
 
 For day-to-day use, **Info** is recommended. Use **Debug** when diagnosing a missing state or unexpected value.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Plugin Menu
 
@@ -55,7 +57,7 @@ Stops and restarts the background socket without reloading the plugin. Useful af
 
 The listener also restarts automatically within 60 seconds if the socket task crashes for any reason.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Generate Devices — Detail
 

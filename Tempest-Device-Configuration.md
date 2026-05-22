@@ -1,8 +1,10 @@
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/banner.png" width="100%">
+
 # Tempest Device Configuration
 
 Each Tempest device has its own configuration dialog. Open it via **Devices → (double-click the device) → Edit Device Settings**.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Configuration Fields
 
@@ -17,7 +19,7 @@ Each Tempest device has its own configuration dialog. Open it via **Devices → 
 
 Unit selections are **independent** — mix and match as needed (e.g. °C with inHg and mph).
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Unit Labels
 
@@ -32,7 +34,7 @@ The active unit for each category is reflected in four `unit_*` states on the de
 
 These are useful in Indigo Control Pages to display the unit alongside the value dynamically.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Altitude — Why It Matters
 
@@ -51,20 +53,17 @@ Example:
   sea_level_pressure = 1021.0 hPa   ← what a weather bureau would report
 ```
 
-To find your altitude:
-- Use [Google Maps](https://www.google.com/maps) — right-click your location and read the elevation.
-- Use a GPS app on your phone outdoors.
-- Consult topographic map data for your area.
+To find your altitude: right-click your location in Google Maps and read the elevation, or use a GPS app outdoors.
 
 > Round to the nearest metre. The formula is not sensitive to small errors — ±10 m is fine.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Changing Units
 
 Unit changes take effect on the **next observation** (within ~1 minute for normal operation, up to 5 minutes in power-save mode). The `uiValue` for all affected states updates at the same time as the value — both the number and the label switch atomically.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Hub Device Configuration
 

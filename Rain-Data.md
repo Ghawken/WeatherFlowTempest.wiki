@@ -1,8 +1,10 @@
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/banner.png" width="100%">
+
 # Rain Data
 
 Rain data is the most complex part of the plugin because the WeatherFlow hub only broadcasts what it currently knows, and the amount it broadcasts depends on the battery level of the Tempest.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## The obs_st Packet
 
@@ -15,11 +17,12 @@ Every observation from the Tempest arrives in a UDP message called `obs_st`. It 
 | 18 | Local daily rain accumulation (mm) — resets at hub local midnight | **Only in full packets** |
 | 19 | Rain accumulated (rain-check corrected) | Only in later firmware |
 | 20 | Daily rain accumulation (rain-check corrected) | Only in later firmware |
+| 21 | Precipitation analysis type — Rain Check (0=none, 1=on, 2=off) | Only in full packets |
 
-**Full packet** (18+ elements) is sent in power-save modes 0 and 1.  
-**Short packet** (exactly 18 elements, indices 0–17) is sent in power-save modes 2, 3, and 4.
+**Full packet** (22 elements) is sent in power-save modes 0 and 1.
+**Short packet** (18 elements, indices 0–17 only) is sent in power-save modes 2, 3, and 4.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Power-Save Modes and Packet Length
 
@@ -28,12 +31,12 @@ Battery level ──────────────────────
 Mode:           0        1        2        3        4
 Interval:      1 min    1 min    1 min   5 min   5 min
 Rapid wind:     Yes      Yes      No       No       No
-Index 18:       Yes      Yes     ─────── No ────────
+Index 18+:      Yes      Yes     ─────── No ────────
 ```
 
-When battery voltage falls below roughly 2.35 V the Tempest transitions through progressively deeper power-save modes. In MODE_2 and below it stops sending the daily accumulation field at index 18.
+When battery voltage falls below roughly 2.35 V the Tempest transitions through progressively deeper power-save modes. In MODE_2 and below it stops sending the extended fields at index 18 onwards.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## How the Plugin Sources Daily Rain
 
@@ -56,24 +59,28 @@ each observation:
 
 This is written back to the `rain_today_raw_mm` state after each observation, providing persistence across plugin restarts.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Data Flow Diagram
 
 ```mermaid
 flowchart TD
     A[obs_st packet arrives] --> B{len > 18?}
-    B -- Yes --> C[Read index 18\ndaily rain mm]
-    B -- No --> D[Read index 12\nprev-minute rain mm]
+    B -- Yes --> C[Read index 18
+daily rain mm]
+    B -- No --> D[Read index 12
+prev-minute rain mm]
     C --> E[rain_today = index 18]
-    D --> F[rain_today_raw_mm\nfrom device state]
+    D --> F[rain_today_raw_mm
+from device state]
     F --> G[rain_today = prior + index 12]
     E --> H[Write rain_today state]
     G --> H
-    H --> I[Write rain_today_raw_mm\nfor next restart]
+    H --> I[Write rain_today_raw_mm
+for next restart]
 ```
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Midnight Rollover
 
@@ -84,11 +91,11 @@ At local midnight the hub resets its index 18 counter. The plugin detects the da
 
 This means `rain_yesterday` persists correctly across reboots and plugin restarts.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Switching Between Hub and Accumulated Mode
 
-When the battery recovers and the Tempest exits power-save mode, the packet length grows back above 18 elements and the plugin **automatically switches to the hub's index 18 value**. No manual intervention is needed.
+When the battery recovers and the Tempest exits power-save mode, the packet length grows back and the plugin **automatically switches to the hub's index 18 value**. No manual intervention is needed.
 
 You can see which source is active in the **Indigo Event Log** at Debug level:
 
@@ -97,25 +104,12 @@ ST-00053701: observation  temp=18.4  humidity=78.2  rain_today=3.20 mm (hub)
 ST-00053701: observation  temp=15.1  humidity=89.0  rain_today=0.04 mm (accumulated)
 ```
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Known Limitations
 
 | Limitation | Detail |
 |---|---|
-| **Power-save accumulation is not retroactive** | If the plugin was not running while rain fell in power-save mode, those minutes are lost. The hub's index 18 value, once it reappears, will be correct — but the plugin will have been accumulating 0 in the meantime. |
-| **Yesterday's rain requires at least one midnight in normal operation** | If the plugin has never run across a midnight the `rain_yesterday` state will be 0 until the first rollover is observed. |
-| **Hub midnight ≠ system midnight** | The hub resets index 18 at its own configured local midnight, which should match your timezone. If you observe `rain_today` jumping back to near-zero before the system clock hits midnight, the hub's timezone may be misconfigured. |
-
----
-
-## Why Not the WeatherFlow Cloud API?
-
-The plugin deliberately avoids the cloud API:
-
-- No account or API key required.
-- Works without internet access.
-- Zero latency (UDP data is immediate; cloud polling introduces delay).
-- No rate limits or service availability concerns.
-
-The trade-off is that the cloud API does provide authoritative daily and historical totals. If you need guaranteed rain history, the WeatherFlow app or API are better sources. This plugin focuses on local, real-time data.
+| **Power-save accumulation is not retroactive** | If the plugin was not running while rain fell in power-save mode, those minutes are lost. |
+| **Yesterday's rain requires at least one midnight** | If the plugin has never run across a midnight the `rain_yesterday` state will be 0 until the first rollover is observed. |
+| **Hub midnight ≠ system midnight** | The hub resets index 18 at its own configured local midnight. If `rain_today` resets before the system clock hits midnight, the hub's timezone may be misconfigured. |

@@ -1,4 +1,8 @@
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/banner.png" width="100%">
+
 # Installation
+
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Requirements
 
@@ -8,7 +12,7 @@
 | **WeatherFlow hub** | Any model. Must be on the **same subnet** as the Mac running Indigo. UDP broadcast does not cross router boundaries or VLANs. |
 | **UDP port 50222** | Must be reachable. Ensure the macOS firewall and any managed switch ACLs allow UDP traffic on this port. |
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Install the Plugin
 
@@ -19,7 +23,7 @@
 
 > **No further configuration is required** to receive data. The hub broadcasts automatically every ~60 seconds and the plugin picks it up.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Create Devices — Auto Method (Recommended)
 
@@ -32,7 +36,7 @@ The quickest way to get started:
 
 > **If the button creates nothing:** the hub hasn't broadcast yet. Wait 60 seconds and try again. If the problem persists see [[Troubleshooting]].
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Create Devices — Manual Method
 
@@ -44,7 +48,7 @@ The quickest way to get started:
 
 > **Tip:** If the dropdown shows *"No devices discovered yet"*, use the **Reload** button in the dialog after waiting 30–60 seconds for the hub to broadcast.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Upgrading
 
@@ -54,16 +58,16 @@ To upgrade the plugin:
 2. Double-click it — Indigo prompts to update the existing plugin.
 3. Click **Install and Enable**.
 
-Existing devices are preserved. New states added in the update are picked up automatically when the device next communicates (Indigo calls `stateListOrDisplayStateIdChanged()` on startup, so no manual intervention is needed).
+Existing devices are preserved. New states added in the update are picked up automatically when the device next communicates (`stateListOrDisplayStateIdChanged()` is called on startup — no manual intervention needed).
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Uninstalling
 
 1. In Indigo, go to **Plugins → WeatherFlow Tempest → Disable**, then **Remove Plugin**.
 2. Delete any WeatherFlow devices you no longer want.
 
----
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
 
 ## Bundled Libraries
 
