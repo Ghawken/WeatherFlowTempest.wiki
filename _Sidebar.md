@@ -1,24 +1,30 @@
-## WeatherFlow Tempest
+<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/banner.png" width="100%">
 
-**[Home](Home)**
+**WeatherFlow Tempest**
+
+* [Home](https://github.com/Ghawken/WeatherFlowTempest/wiki)
 
 ---
 
 **Getting Started**
-- [Installation](Installation)
-- [Plugin Configuration](Plugin-Configuration)
-- [Tempest Device Configuration](Tempest-Device-Configuration)
+* [Installation](https://github.com/Ghawken/WeatherFlowTempest/wiki/Installation)
+* [Plugin Configuration](https://github.com/Ghawken/WeatherFlowTempest/wiki/Plugin-Configuration)
+* [Tempest Device Configuration](https://github.com/Ghawken/WeatherFlowTempest/wiki/Tempest-Device-Configuration)
+
+---
+
+**Web API**
+* [Web API Setup & Web-only Mode](https://github.com/Ghawken/WeatherFlowTempest/wiki/Web-API)
 
 ---
 
 **Reference**
-- [Device States](Device-States)
-- [Triggers](Triggers)
-- [Rain Data](Rain-Data)
+* [Device States](https://github.com/Ghawken/WeatherFlowTempest/wiki/Device-States)
+* [Triggers](https://github.com/Ghawken/WeatherFlowTempest/wiki/Triggers)
+* [Rain Data](https://github.com/Ghawken/WeatherFlowTempest/wiki/Rain-Data)
 
 ---
 
-**Support**
-- [Troubleshooting](Troubleshooting)
-- [Architecture](Architecture)
-- [Issues](https://github.com/Ghawken/WeatherFlowTempest/issues)
+**Help**
+* [Troubleshooting](https://github.com/Ghawken/WeatherFlowTempest/wiki/Troubleshooting)
+* [Architecture](https://github.com/Ghawken/WeatherFlowTempest/wiki/Architecture)
