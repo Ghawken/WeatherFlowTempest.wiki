@@ -1,72 +1,87 @@
-<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/banner.png" width="100%">
-
 # Tempest Device Configuration
 
-Each Tempest device has its own configuration dialog. Open it via **Devices → (double-click the device) → Edit Device Settings**.
+Open a Tempest Weather Station device to edit its settings.
 
-<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
+![Device Configuration](https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/deviceConfig.png)
 
-## Configuration Fields
+
+---
+
+## Device Selection
 
 | Field | Description |
 |---|---|
-| **Tempest Device** | Serial number of the Tempest to associate with this Indigo device (format: `ST-xxxxxxxx`). Devices are populated in the dropdown automatically as soon as the hub has broadcast. |
-| **Altitude (m)** | Station elevation in **metres above sea level**. Used to calculate sea-level pressure, cloud base, and freezing level. Set to `0` to disable those derived states. |
-| **Temperature Unit** | `°C` (Celsius) or `°F` (Fahrenheit) |
-| **Pressure Unit** | `hPa` (= mbar), `mmHg`, or `inHg` |
-| **Wind Speed Unit** | `m/s`, `km/h`, `mph`, or `kn` (knots) |
-| **Rain Unit** | `mm` or `in` (inches) |
+| **Tempest Device** | Dropdown of Tempest stations (ST-xxxxxxxx) discovered on the local network via UDP. The list populates automatically once the hub starts broadcasting. Use the **Reload** button if the list is empty. |
 
-Unit selections are **independent** — mix and match as needed (e.g. °C with inHg and mph).
+> If the hub is on a different network and no devices appear, use **Web-only mode** instead — see below.
 
-<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
+---
 
-## Unit Labels
+## Web-only Mode
 
-The active unit for each category is reflected in four `unit_*` states on the device:
-
-| State | Example values |
+| Field | Description |
 |---|---|
-| `unit_temperature` | `°C`, `°F` |
-| `unit_pressure` | `hPa`, `mmHg`, `inHg` |
-| `unit_wind` | `m/s`, `km/h`, `mph`, `kn` |
-| `unit_rain` | `mm`, `in` |
+| **Web-only (hub on different network)** | Tick to bypass UDP discovery and source all data from the WeatherFlow Web API |
+| **Station ID** | *(visible when web-only is ticked)* Numeric station ID from the WeatherFlow app |
 
-These are useful in Indigo Control Pages to display the unit alongside the value dynamically.
+Use this when:
+- The hub is on a different network, subnet, or VLAN from the Indigo Mac
+- UDP broadcast cannot reach the Indigo Mac
+- You want a fully cloud-sourced device with no dependency on local networking
 
-<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
+The Web API must be enabled with a valid token in **Plugin Preferences** for web-only mode to work. The device polls every 60 seconds and all sensor states (temperature, pressure, wind, rain, UV, lightning, conditions) are populated from the web. `deviceStatus` shows **Active (web)** when data is flowing.
 
-## Altitude — Why It Matters
+**Finding your Station ID:** Open the WeatherFlow app, tap your station name, then tap **Settings**. The station ID is also visible in the URL on tempestwx.com — e.g. `tempestwx.com/station/`**183063**.
 
-Setting a non-zero altitude unlocks three additional states:
+See [[Web-API]] for full details.
 
-| State | What it shows |
+---
+
+## Altitude
+
+| Field | Default | Description |
+|---|---|---|
+| **Altitude (m)** | `0` | Station elevation in metres above sea level |
+
+Set to a non-zero value to enable three derived states:
+
+| State | Description |
 |---|---|
-| `sea_level_pressure` | Station pressure corrected for altitude. Comparable to official weather reports (which always use sea-level pressure). |
-| `cloud_base` | Estimated altitude above mean sea level of the cloud base, derived from temperature and humidity. |
-| `freezing_level` | Estimated altitude above mean sea level where the air temperature reaches 0°C (32°F). |
+| `sea_level_pressure` | Station pressure corrected to sea level |
+| `cloud_base` | Estimated cloud base height above station |
+| `freezing_level` | Estimated freezing level height above station |
 
-```
-Example:
-  altitude = 150 m
-  station_pressure = 1003.2 hPa
-  sea_level_pressure = 1021.0 hPa   ← what a weather bureau would report
-```
+Set to `0` to omit these states entirely (they will not appear in the device state list).
 
-To find your altitude: right-click your location in Google Maps and read the elevation, or use a GPS app outdoors.
+---
 
-> Round to the nearest metre. The formula is not sensitive to small errors — ±10 m is fine.
+## Measurement Units
 
-<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
+All unit selections are independent — mix and match as needed.
 
-## Changing Units
+| Setting | Options | Default |
+|---|---|---|
+| **Temperature** | Celsius (°C), Fahrenheit (°F) | Celsius |
+| **Pressure** | hPa (mbar), mmHg, inHg | hPa |
+| **Wind Speed** | m/s, km/h, knots, mph | m/s |
+| **Rainfall** | Millimetres (mm), Inches (in) | mm |
+| **Altitude** | Metres (m), Feet (ft) | m |
 
-Unit changes take effect on the **next observation** (within ~1 minute for normal operation, up to 5 minutes in power-save mode). The `uiValue` for all affected states updates at the same time as the value — both the number and the label switch atomically.
+Changes take effect on the **next sensor observation** (within ~1 minute for a normal Tempest). The active unit for each category is also stored as a device state:
 
-<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
+| State | Example value |
+|---|---|
+| `unit_temperature` | `°C` |
+| `unit_pressure` | `hPa` |
+| `unit_wind` | `km/h` |
+| `unit_rain` | `mm` |
 
-## Hub Device Configuration
+These states make it easy to display the correct unit label on Indigo control pages without hardcoding it.
 
-The Hub device has only one configurable field: the **Hub serial number** (`HB-xxxxxxxx`). Everything else is read directly from the hub's status broadcasts.
+---
 
-Hub states are updated whenever the hub sends a status message (approximately once per minute).
+## Tips
+
+- **Changing units** does not require a device recreate — edit the device, change the unit, and save. The next observation updates all affected states.
+- **Adding altitude later** is safe — set the value, save, and the derived states appear on the next observation.
+- **Multiple Tempests** each get their own Indigo device with independent unit settings. Each can be configured for different unit preferences if needed.

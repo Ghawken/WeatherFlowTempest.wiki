@@ -1,75 +1,87 @@
-<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/banner.png" width="100%">
-
 # Plugin Configuration
 
-Open the plugin preferences via **Plugins → WeatherFlow Tempest Weather Station → Configure**.
+Open **Plugins → WeatherFlow Tempest Weather Station → Configure**.
 
-<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
+![Plugin Configuration](https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/pluginConfig.png)
 
-## Settings Reference
+
+---
+
+## Device Generation
+
+Click **Generate Devices** to auto-create one Indigo device for every Tempest and Hub currently broadcasting on the network. Devices are placed in the main Indigo folder and can be moved afterward.
+
+Re-press whenever new Tempest or Hub devices are added to your setup.
+
+---
+
+## UDP Listener Settings
 
 | Setting | Default | Description |
 |---|---|---|
-| **Generate Devices** | — | Scans discovered hardware and creates one Indigo device per Tempest and Hub. Safe to re-run; already-existing devices are skipped. |
-| **UDP Port** | `50222` | The port the WeatherFlow hub broadcasts on. Change only if you have modified your hub's broadcast port (very rare). Must be in the range 1024–65535. |
-| **Listen Address** | `0.0.0.0` | Network interface to listen on. `0.0.0.0` means *all interfaces*, which is correct for most setups. Set to a specific IP if you need to restrict to one interface. |
-| **Indigo Log Level** | Info | Verbosity of messages in the **Indigo Event Log**. Set to *Debugging Messages* for verbose output during troubleshooting. |
-| **File Log Level** | Debug | Verbosity of the plugin's **log file** (`~/Library/Application Support/Perceptive Automation/Indigo 2025.x/Logs/`). *Detailed Debugging Messages* gives maximum detail. |
+| **UDP Port** | `50222` | Port the WeatherFlow hub broadcasts on. Change only if your hub is configured to use a different port. |
+| **Listen Address** | `0.0.0.0` | Network interface to listen on. `0.0.0.0` means all interfaces. Set to a specific IP to listen on one interface only. |
 
-> **Saving preferences** automatically restarts the UDP listener with the new settings.
+Saving the preferences automatically restarts the UDP listener — no plugin reload needed.
 
-<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
+---
 
-## Log Levels
+## WeatherFlow Web API (Optional)
 
-| Indigo Level | What you see |
+| Setting | Description |
 |---|---|
-| Critical | Plugin startup/shutdown only |
-| Error | Listener failures, device errors |
-| Warning | Station silence detected, sensor faults |
-| Info | Device discovery, observation confirmed, daily rain rollovers |
-| Debug | Every observation value, unit conversions, raw UDP packet indices |
+| **Enable Web API** | Tick to activate web-based data polling |
+| **API Token** | Your Personal Use Token from [tempestwx.com → Settings → Data Authorizations](https://tempestwx.com/settings/tokens) |
 
-For day-to-day use, **Info** is recommended. Use **Debug** when diagnosing a missing state or unexpected value.
+The Web API is optional. When disabled, the plugin operates entirely on local UDP data — no internet connection or account is required.
 
-<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
+When enabled, the plugin polls the WeatherFlow REST API to add:
+
+- **Authoritative rain totals** — rain-check corrected daily and yesterday rain
+- **Rain last 1 hour** — rolling 60-minute rainfall total
+- **Rain duration** — minutes of measurable rain today and yesterday
+- **Conditions & icon** — current weather description and icon name
+- **Hourly lightning counts** — strikes in the last 1 and 3 hours
+
+See [[Web-API]] for full details including web-only mode for remote hubs.
+
+### Getting a token
+
+1. Log in to [tempestwx.com](https://tempestwx.com).
+2. Go to **Settings → Data Authorizations**.
+3. Click **Generate Token** and copy the string.
+
+The token is free and tied to your WeatherFlow account. The API only serves stations registered to your account.
+
+---
+
+## Debugging Options
+
+| Setting | Default | Description |
+|---|---|---|
+| **Indigo Log Level** | Informational | Verbosity of messages in the Indigo Event Log |
+| **File Log Level** | Debugging | Verbosity of messages written to the plugin log file |
+
+Available levels (lowest to highest verbosity):
+
+| Level | When to use |
+|---|---|
+| Detailed Debugging Messages | Deep diagnostics — logs every state change and raw packet |
+| Debugging Messages | General troubleshooting |
+| Informational Messages | Normal operation — startup, discovery, preferences saved |
+| Warning Messages | Only problems and recoveries |
+| Error Messages | Only errors |
+| Critical Errors Only | Minimal logging |
+
+> **Tip:** Enable *Detailed Debugging Messages* on the File Log Level to capture a full state-change log without flooding the Indigo Event Log. The plugin log file is at `~/Library/Application Support/Perceptive Automation/Indigo 2025.x/Logs/`.
+
+Turn debug logging off again once the issue is resolved — verbose logging has a small performance cost and the log file grows quickly.
+
+---
 
 ## Plugin Menu
 
-Two commands are available under **Plugins → WeatherFlow Tempest Weather Station**:
+**Plugins → WeatherFlow Tempest Weather Station** also exposes:
 
-### List Discovered WeatherFlow Devices
-Writes a summary of all currently-discovered hardware to the Event Log:
-
-```
-Discovered WeatherFlow devices (2):
-  ST-00053701  model=Tempest   firmware=181
-  HB-00042529  model=Hub       firmware=191
-```
-
-Use this to confirm the hub is broadcasting and the correct serial numbers are visible before creating devices manually.
-
-### Restart UDP Listener
-Stops and restarts the background socket without reloading the plugin. Useful after:
-- A network change (Wi-Fi handoff, VPN toggle)
-- The `deviceStatus` on all stations shows *"No data"* but the hub is clearly online
-- Changing the macOS firewall settings
-
-The listener also restarts automatically within 60 seconds if the socket task crashes for any reason.
-
-<img src="https://raw.githubusercontent.com/Ghawken/WeatherFlowTempest/main/Images/weather_divider_top_animated.gif" width="100%">
-
-## Generate Devices — Detail
-
-When you click **Generate Devices**, the plugin:
-
-1. Iterates all entries in its discovery cache (devices that have broadcast since the plugin started).
-2. Checks whether an Indigo device with the same serial number already exists.
-3. Creates missing devices with default settings:
-   - Temperature: **°C**
-   - Pressure: **hPa**
-   - Wind: **m/s**
-   - Rain: **mm**
-   - Altitude: **0** (sea-level pressure and derived altitude states disabled until set)
-
-You can change unit preferences per-device at any time — see [[Tempest-Device-Configuration]].
+- **List Discovered WeatherFlow Devices** — logs all currently-discovered serial numbers, models, and firmware versions to the Event Log.
+- **Restart UDP Listener** — stops and restarts the UDP socket without reloading the plugin. Use this after network changes or if the device dropdown remains empty.
